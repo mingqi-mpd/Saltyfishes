@@ -292,11 +292,14 @@ async function start(){
   note(DEMO?'演示模式：数据只存在这台电脑的浏览器里。填好 config.js 里的 Supabase 配置后，四个人就能共享了。':'',DEMO?'酷':undefined);
 }
 (async()=>{try{me=await api.session()}catch(e){me=null}
-  if(me){gTab=me;start();const go=()=>{autoMusic();removeEventListener('pointerdown',go);removeEventListener('keydown',go)};addEventListener('pointerdown',go);addEventListener('keydown',go)}else showLogin()})();
+  if(me){gTab=me;start();$('#enter').classList.add('on');$('#enterBtn').focus()}else showLogin()})();
+/* 已登录的人再次打开：点「進入」的同时开始放歌（浏览器要求先点击才能出声） */
+$('#enterBtn').addEventListener('click',()=>{$('#enter').classList.remove('on');autoMusic()});
 
 /* ---------- 8-bit music player ---------- */
-/* 播放顺序：config.js 里你放的歌在前，8-bit Jingle Bells 最后 */
-const TRACKS=[...(CFG.playlist||[]).filter(x=>x&&safeUrl(x.src)),{t:'Jingle Bells (8-bit)',chip:1}];
+/* 只播 config.js 里的歌，从第一首开始循环；列表是空的时候才用自带的 8-bit Jingle Bells 顶上 */
+const MY=(CFG.playlist||[]).filter(x=>x&&safeUrl(x.src));
+const TRACKS=MY.length?MY:[{t:'Jingle Bells (8-bit)',chip:1}];
 const MUTE='xiaowu-nomusic';
 /* 登录（或已登录后第一次点页面）时自动开始；自己按过暂停就不再自动播 */
 function autoMusic(){let off=false;try{off=localStorage.getItem(MUTE)==='1'}catch(e){}if(off||playing)return false;play();return true}
