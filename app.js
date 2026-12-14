@@ -300,9 +300,11 @@ $('#enterBtn').addEventListener('click',()=>{$('#enter').classList.remove('on');
 /* 只播 config.js 里的歌，从第一首开始循环；列表是空的时候才用自带的 8-bit Jingle Bells 顶上 */
 const MY=(CFG.playlist||[]).filter(x=>x&&safeUrl(x.src));
 const TRACKS=MY.length?MY:[{t:'Jingle Bells (8-bit)',chip:1}];
-const MUTE='xiaowu-nomusic';
-/* 登录（或已登录后第一次点页面）时自动开始；自己按过暂停就不再自动播 */
-function autoMusic(){let off=false;try{off=localStorage.getItem(MUTE)==='1'}catch(e){}if(off||playing)return false;play();return true}
+/* 自动播放：一打开就试着播；浏览器不让的话，就在第一次点击/按键/触屏时立刻开始。
+   只有这次打开网页后自己按了暂停，才不再自动播 */
+let userPaused=false,armed=false;
+function autoMusic(){if(userPaused||playing)return false;play();return true}
+function armFirstTouch(){if(armed)return;armed=true;const go=e=>{if(e.target.closest&&e.target.closest('#mp'))return;['pointerdown','keydown','touchstart'].forEach(t=>removeEventListener(t,go,true));armed=false;autoMusic()};['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,go,true))}
 const F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
 const JB='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1 F1 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'.split(' ').map(s=>[F[s[0]],parseFloat(s.slice(1))]);
 let ac=null,playing=false,ti=0,timer=null,audio=null;
@@ -313,7 +315,8 @@ function chip(){if(!playing||!ac)return;const beat=.27;let t=ac.currentTime+.05;
 function stop(){playing=false;clearTimeout(timer);if(ac){ac.close();ac=null}if(audio)audio.pause();mp.classList.remove('play');$('#mpPlay').textContent='▶'}
 function play(){const tr=TRACKS[ti];playing=true;mp.classList.add('play');$('#mpPlay').textContent='❚❚';$('#mpTitle').textContent='♪ 正在播放 · '+tr.t+' ♪';
   if(tr.chip){try{ac=new (window.AudioContext||window.webkitAudioContext)();chip()}catch(e){stop()}}
-  else{audio=audio||new Audio();audio.src=tr.src;audio.onended=()=>{stop();ti=(ti+1)%TRACKS.length;play()};audio.play().catch(()=>stop())}}
-$('#mpPlay').addEventListener('click',e=>{e.stopPropagation();try{localStorage.setItem(MUTE,playing?'1':'0')}catch(err){}playing?stop():play()});
+  else{audio=audio||new Audio();audio.src=tr.src;audio.onended=()=>{stop();ti=(ti+1)%TRACKS.length;play()};audio.play().catch(err=>{stop();if(err&&err.name==='NotAllowedError')armFirstTouch()})}}
+$('#mpPlay').addEventListener('click',e=>{e.stopPropagation();userPaused=playing;playing?stop():play()});
 $('#mpNext').addEventListener('click',e=>{e.stopPropagation();const was=playing;stop();ti=(ti+1)%TRACKS.length;$('#mpTitle').textContent='♪ '+TRACKS[ti].t;if(was)play()});
+autoMusic();
 }
