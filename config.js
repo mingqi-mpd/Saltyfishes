@@ -16,7 +16,14 @@ window.XIAOWU = {
   // t 是播放器上显示的歌名，src 是文件路径（文件名建议用英文或拼音，不要有空格）
   // 按顺序循环播放，全部放完后会接一首自带的 8-bit Jingle Bells
   playlist: [
-    // { t: '第一首歌名', src: 'music/song1.mp3' },
-    // { t: '第二首歌名', src: 'music/song2.mp3' },
+    { t: 'I miss you', src: 'music/song1.mp3' },
+    { t: '爱的双重魔力', src: 'music/song2.mp3' },
+    { t: '下雨天', src: 'music/song3.mp3' },
+    { t: '左边', src: 'music/song4.mp3' },
+    { t: '绿光', src: 'music/song5.mp3' },
+    { t: '拾忆', src: 'music/song6.mp3' },
+    { t: '星空物语', src: 'music/song7.mp3' },
+    { t: '让我为你唱首歌', src: 'music/song8.mp3' },
+    { t: '我要飞翔', src: 'music/song9.mp3' },
   ]
 };
