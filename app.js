@@ -170,7 +170,25 @@ function rPlans(){
 }
 let gTab='xz',editId=null;
 const myWishes=()=>S.wishes.filter(w=>w.persona===me);
-function rGifts(){
+/* 收礼地址：自己的可以改，别人的只能看和复制 */
+function rAddr(){
+  if(document.activeElement&&document.activeElement.id==='addrIn')return;
+  const mine=gTab===me,adr=S.profiles[gTab]?.address||'';
+  const head=`<h3>${faceSvg('亲亲',20)} ゞ禮物請寄到這裡ヽ <small>${mine?'只有我們4個亾登錄後看得到':nm(gTab)+'の收禮地址'}</small></h3>`;
+  $('#addr').innerHTML=mine
+    ?head+`<textarea id="addrIn" maxlength="200" placeholder="收件人 / 电话 / 地址 / 邮编，写清楚方便大家寄礼物~"></textarea><div class="row"><span class="meta" id="addrMsg"></span><button type="button" class="btn s" id="addrSave">保存地址</button></div>`
+    :head+(adr?`<p>${esc(adr)}</p><div class="row"><span class="meta" id="addrMsg"></span><button type="button" class="btn s g" id="addrCopy">複製地址</button></div>`:`<p class="meta">ta 還沒填地址，快去催一催 (｡•́︿•̀｡)</p>`);
+  if(mine)$('#addrIn').value=adr;
+}
+$('#addr').addEventListener('click',async e=>{
+  if(e.target.closest('#addrSave')){$('#addrMsg').textContent='保存中…';
+    const v=$('#addrIn').value.trim();
+    const ok=await act(()=>api.upd('profiles','persona',me,{address:v,updated_at:new Date().toISOString()}),'收禮地址保存好啦~');
+    $('#addrMsg').textContent='';if(ok){$('#addrIn').blur();reload('profiles')}}
+  else if(e.target.closest('#addrCopy')){const v=S.profiles[gTab]?.address||'';
+    try{await navigator.clipboard.writeText(v);$('#addrMsg').textContent='已複製 ✓'}catch(err){$('#addrMsg').textContent='複製失敗，手動選中文字複製吧'}}
+});
+function rGifts(){rAddr();
   $('#giftTabs').innerHTML=P.map(p=>`<button type="button" role="tab" aria-selected="${p.k===gTab}" class="${p.k===gTab?'on':''}" data-gt="${p.k}">${av(p.k,1)}${esc(p.n)}${p.k===me?'（我）':''}</button>`).join('');
   const items=[...S.wishes].filter(w=>w.persona===gTab).sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at)),mine=gTab===me;
   $('#giftHead').innerHTML=mine?`<div class="lock">${faceSvg('爱心',18)} 这是你的清单（${items.length}/10），只有你能改哦~</div>`:`<div class="lock">${faceSvg('偷笑',18)} ${nm(gTab)}的清单 · 只能偷看不能改~</div>`;

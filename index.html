@@ -23,17 +23,18 @@ body{margin:0;color:var(--ink);font:15px/1.6 "ZCOOL KuaiLe","Yuanti SC","YouYuan
 
 #stk img,.wst{position:absolute;image-rendering:pixelated;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #fff9);animation:sway 4s ease-in-out infinite}
 @keyframes sway{50%{translate:0 -5px}}
-#xmas{position:fixed;right:clamp(10px,4vw,90px);bottom:56px;z-index:0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+#xmas{position:fixed;right:clamp(6px,calc((100vw - 1300px) / 6),90px);bottom:56px;z-index:0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
 .xt{display:grid;justify-items:start;margin-bottom:6px;line-height:1}
-.xt .x1{font-size:clamp(38px,6.4vh,62px);transform:rotate(-7deg);margin-left:-10px}
-.xt .x2{font-size:clamp(40px,6.8vh,66px);transform:rotate(3deg);margin:10px 0 0 34px}
-.xt .x3{font-size:clamp(16px,2.4vh,22px);font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;margin:6px 0 0 60px;letter-spacing:1px}
-.tb{position:relative;height:min(54vh,520px)}
+.xt .x1{font-size:min(clamp(38px,6.4vh,62px),max(24px,calc((100vw - 1080px) / 5.4)));transform:rotate(-7deg);margin-left:-10px}
+.xt .x2{font-size:min(clamp(40px,6.8vh,66px),max(24px,calc((100vw - 1080px) / 6.4)));transform:rotate(3deg);margin:10px 0 0 34px}
+.xt .x3{font-size:min(clamp(16px,2.4vh,22px),max(11px,calc((100vw - 1080px) / 15)));font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;margin:6px 0 0 60px;letter-spacing:1px}
+.tb{position:relative;height:min(54vh,520px,calc((100vw - 1075px) * 1.3))}
 .tb img{height:100%;width:auto;display:block;image-rendering:pixelated;filter:drop-shadow(0 0 10px #fff6) drop-shadow(0 0 24px #ffe58a55)}
 #tl i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;translate:-50% -50%;background:radial-gradient(circle,#fff 0 22%,var(--c) 46%,transparent 72%);box-shadow:0 0 10px 3px var(--c);animation:blink var(--d) ease-in-out infinite;animation-delay:var(--dl)}
 #tl i.top{width:70px;height:70px;background:radial-gradient(circle,#fffbe0 0 12%,#ffd84a66 35%,transparent 70%);box-shadow:none}
 @keyframes blink{0%,100%{opacity:.3;scale:.6}50%{opacity:1;scale:1.2}}
 @media(max-width:1180px){#xmas{opacity:.3;right:-80px}#xmas .xt{display:none}}
+@media(max-width:1260px){#xmas .xt{display:none}}
 
 #tw{position:fixed;inset:0;pointer-events:none;z-index:0}
 #tw i{position:absolute;font-style:normal;color:#fff;text-shadow:0 0 4px #fff,0 0 10px #7ff3ff,0 0 18px #e0c8ff;animation:tw 1.8s ease-in-out infinite}
@@ -274,11 +275,18 @@ input,textarea,select{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif}
 .gi img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;background:#fde}
 .gi .ph{width:100%;aspect-ratio:4/3;border-radius:5px;background:repeating-linear-gradient(45deg,#fdf8f0 0 8px,#fbf1e2 8px 16px);display:grid;place-items:center}
 .gi p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.addr{position:relative;margin:0 0 14px;padding:10px 12px 10px 14px;background:#fffdf8;border:2px dashed var(--gold);border-radius:10px;box-shadow:0 2px 0 var(--line)}
+.addr h3{margin:0 0 6px;font-size:18px;color:var(--red);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.addr h3 small{font-size:12px;color:#8e6a50}
+.addr p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.addr textarea{width:100%;min-height:64px;border:1px solid #e6cfae;border-radius:6px;padding:6px 8px;resize:vertical}
+.addr .row{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
 .lock{font-size:13px;color:#7a5a44;background:#fdf7ee;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-bottom:10px}
 </style>
 <div class="pn"><h2><span class="px gf"></span>生日禮物清單<small>每人最多10项</small></h2><div class="pb">
   <div class="ptabs" id="giftTabs" role="tablist"></div>
   <div id="giftHead"></div>
+  <div class="addr" id="addr"></div>
   <form class="f" id="giftForm" style="display:none">
     <textarea id="gText" maxlength="120" placeholder="想要的礼物（必填，可写链接/颜色/尺码）" required></textarea>
     <input type="file" id="gImg" accept="image/*" aria-label="礼物图片（可选）">
@@ -361,8 +369,8 @@ input,textarea,select{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif}
   <div style="display:flex;gap:6px"><button id="mpPlay" aria-label="播放">▶</button><button id="mpNext" aria-label="下一首">⏭</button></div>
 </div>
 
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
