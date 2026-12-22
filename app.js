@@ -133,7 +133,7 @@ async function reload(t){
 async function act(fn,okMsg){try{await fn();if(okMsg)note(okMsg,'大笑');return true}catch(e){note('呜呜出错了：'+(e.message||e),'流泪');return false}}
 
 /* ---------- routing ---------- */
-function route(){const v=(location.hash||'#home').slice(1);const ok=['home','gifts','meet','me'].includes(v)?v:'home';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))}
+function route(){const v=(location.hash||'#home').slice(1);const ok=['home','gifts','meet','me'].includes(v)?v:'home';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));if(ok==='home'&&typeof refitLists==='function')requestAnimationFrame(refitLists)}
 addEventListener('hashchange',route);route();
 
 /* ---------- render ---------- */
@@ -144,16 +144,21 @@ function rFriends(){
     return `<div class="fr">${av(p.k)}<div><b>${esc(p.n)}</b> <span class="meta">🎂 ${p.b[0]}月${p.b[1]}日</span><div class="sig">${sig?esc(sig):'这个人很懒，什么都没写~'}</div></div><div class="cd">${d===0?'<strong>今天!</strong>生日快乐':`距生日<strong>${d}</strong>天`}</div></div>`}).join('')+
     `<p class="meta" style="margin:8px 0 0;text-align:center">★ 机智の生日 = 聖誕節，雙倍禮物安排上 ★</p>`;
 }
+/* 说说、最近在看：固定高度，超出部分往下拉滚动条看 */
+function fitEight(box,keep){box.scrollTop=keep||0;box.classList.toggle('scr',box.scrollHeight>box.clientHeight+2)}
+function refitLists(){fitEight($('#posts'),$('#posts').scrollTop);fitEight($('#watch'),$('#watch').scrollTop)}
+addEventListener('resize',refitLists);
 let openR=null;const drafts={};
 function rPosts(){
   const fa=document.activeElement,keep=fa&&fa.id&&fa.id.startsWith('ri-')?fa.id:null;
-  const a=byNew(S.posts).slice(0,60);
+  const keepP=$('#posts').scrollTop;const a=byNew(S.posts).slice(0,300);
   $('#posts').innerHTML=a.length?a.map(p=>{const rs=S.replies.filter(r=>r.post_id===p.id).sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at));
     return `<div class="post">${av(p.persona,1)}<div style="flex:1"><span class="meta"><b style="color:var(--red);font-size:15px">${nm(p.persona)}</b> · ${fmt(p.created_at)}</span><p>${rich(p.text)}</p>
     ${rs.length?`<div class="rpl">${rs.map(r=>`<div><b>${nm(r.persona)}</b>：${rich(r.text)} <span class="meta">${fmt(r.created_at)}</span>${r.persona===me?` <button class="lk" data-del="replies" data-id="${esc(r.id)}">删</button>`:''}</div>`).join('')}</div>`:''}
     <button class="lk" data-ro="${esc(p.id)}">💬 回复${rs.length?'('+rs.length+')':''}</button>${delBtn(p,'posts')}
     ${openR===p.id?`<form class="rf" data-rf="${esc(p.id)}"><input id="ri-${esc(p.id)}" maxlength="150" placeholder="回复${nm(p.persona)}…" required><button type="button" class="emo-btn" data-emo="ri-${esc(p.id)}" aria-label="插入表情">${faceSvg('微笑',20)}</button><button class="btn s">回复</button></form>`:''}
     </div></div>`}).join(''):'<div class="empty">还没有说说，来做第一个发心情的人吧 ゞ</div>';
+  fitEight($('#posts'),keepP);
   if(openR){const i=document.getElementById('ri-'+openR);if(i){i.value=drafts[openR]||'';if(keep===i.id){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}
 }
 $('#posts').addEventListener('input',e=>{if(e.target.id?.startsWith('ri-'))drafts[e.target.id.slice(3)]=e.target.value});
@@ -161,8 +166,9 @@ $('#posts').addEventListener('submit',async e=>{const f=e.target.closest('[data-
   if(await act(()=>api.ins('replies',{post_id:pid,text:t}))){drafts[pid]='';openR=null;reload('replies')}});
 const REC={y:['推荐','y','大笑'],n:['不推荐','n','晕'],k:['再看看','k','惊讶']};
 function rWatch(){
-  const a=byNew(S.watching).slice(0,40);
-  $('#watch').innerHTML=a.length?a.map(w=>{const r=REC[w.rec]||REC.k;return `<div class="wt">${av(w.persona,1)}<div style="flex:1"><b>《${esc(w.title)}》</b> <span class="meta">${esc(w.kind)}</span><div class="meta">${nm(w.persona)}：${w.note?rich(w.note):'（没写短评）'}</div>${delBtn(w,'watching')}</div><span class="tag ${r[1]}">${faceSvg(r[2],16)} ${r[0]}</span></div>`}).join(''):'<div class="empty">最近在追什么？挂上来安利一下~</div>';
+  const keepW=$('#watch').scrollTop;const a=byNew(S.watching).slice(0,300);
+  $('#watch').innerHTML=a.length?a.map(w=>{const r=REC[w.rec]||REC.k;return `<div class="wt">${av(w.persona,1)}<div class="wb"><div class="wl"><b>《${esc(w.title)}》</b><span class="tag ${r[1]}">${r[0]}</span></div><div class="meta">${esc(w.kind.replace(/^\S+\s/,''))} · ${nm(w.persona)}${w.note?'：'+rich(w.note):''}${w.persona===me?` <button class="lk" data-del="watching" data-id="${esc(w.id)}">删</button>`:''}</div></div></div>`}).join(''):'<div class="empty">最近在追什么？挂上来安利一下~</div>';
+  fitEight($('#watch'),keepW);
 }
 function rPlans(){
   const t=today(),a=[...S.plans].sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:Date.parse(x.created_at)-Date.parse(y.created_at));
