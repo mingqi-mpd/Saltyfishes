@@ -275,7 +275,13 @@ input,textarea,select{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif}
 .gi img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;background:#fde}
 .gi .ph{width:100%;aspect-ratio:4/3;border-radius:5px;background:repeating-linear-gradient(45deg,#fdf8f0 0 8px,#fbf1e2 8px 16px);display:grid;place-items:center}
 .gi p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
-#posts,#watch{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#posts,#watch{position:relative;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+#posts::-webkit-scrollbar,#watch::-webkit-scrollbar{width:6px}
+#posts::-webkit-scrollbar-track,#watch::-webkit-scrollbar-track{background:transparent}
+#posts::-webkit-scrollbar-thumb,#watch::-webkit-scrollbar-thumb{background:transparent;border-radius:6px}
+#posts:hover::-webkit-scrollbar-thumb,#watch:hover::-webkit-scrollbar-thumb{background:#ecdcc2}
+#posts::-webkit-scrollbar-thumb:hover,#watch::-webkit-scrollbar-thumb:hover{background:#e2cba6}
+@supports not selector(::-webkit-scrollbar){#posts,#watch{scrollbar-width:thin;scrollbar-color:transparent transparent}#posts:hover,#watch:hover{scrollbar-color:#ecdcc2 transparent}}
 #posts{max-height:600px}#watch{max-height:440px}
 @media(max-width:860px){#posts{max-height:520px}#watch{max-height:400px}}
 #watch .wt{gap:6px;padding:5px 0}#watch .av.sm{width:28px;height:28px;font-size:14px}
@@ -376,8 +382,8 @@ input,textarea,select{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif}
   <div style="display:flex;gap:6px"><button id="mpPlay" aria-label="播放">▶</button><button id="mpNext" aria-label="下一首">⏭</button></div>
 </div>
 
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
